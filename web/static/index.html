@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chess Opening Plans</title>
+    <link rel="stylesheet" href="vendor/chessground/chessground.base.css" />
+    <link rel="stylesheet" href="vendor/chessground/chessground.brown.css" />
+    <link rel="stylesheet" href="vendor/chessground/chessground.cburnett.css" />
+    <link rel="stylesheet" href="app.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "@lichess-org/chessground": "./vendor/chessground/chessground.js",
+          "@lichess-org/chessground/drag": "./vendor/chessground/drag.js"
+        }
+      }
+    </script>
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <div class="connection" data-connection role="alert" hidden>
+      <span data-connection-text></span>
+      <button type="button" class="primary" data-connection-restart hidden>
+        Restart from the start position
+      </button>
+    </div>
+    <div class="shell">
+      <aside class="left panel">
+        <h3>Saved positions</h3>
+        <ul class="saved" data-saved-list></ul>
+        <p class="muted" data-saved-empty>No saved positions yet.</p>
+        <div class="notice" data-undo-notice role="status" hidden>
+          <span data-undo-text></span>
+          <div class="row">
+            <button type="button" data-undo-delete>Undo</button>
+            <button type="button" data-undo-ok>OK</button>
+          </div>
+        </div>
+        <div class="row transfer">
+          <button type="button" data-export>Export</button>
+          <button type="button" data-import>Import</button>
+          <input type="file" accept=".json,application/json" data-import-file hidden />
+        </div>
+        <div class="muted transfer-message" data-transfer-message role="status"></div>
+      </aside>
+      <main class="middle">
+        <div class="row">
+          <span class="modebadge" data-mode></span>
+          <span class="status" data-status></span>
+          <button type="button" class="small mute" data-mute title="Turn the move sounds off or on">
+            Sound on
+          </button>
+        </div>
+        <div class="board-wrap">
+          <div class="board" data-board></div>
+          <div class="promotion cg-wrap" data-promotion hidden></div>
+        </div>
+        <div class="graph-wrap" data-graph-wrap hidden></div>
+        <div class="row" data-nav hidden>
+          <button type="button" data-nav-to="first" title="Start position">|&lt;</button>
+          <button type="button" data-nav-to="back" title="Back (Left key)">&lt;</button>
+          <button type="button" data-nav-to="forward" title="Forward (Right key)">&gt;</button>
+          <button type="button" data-nav-to="latest" title="Latest position">&gt;|</button>
+        </div>
+        <div class="error" data-error role="alert"></div>
+      </main>
+      <aside class="right panel">
+        <section class="col" data-setup-panel hidden>
+          <h3>Start position</h3>
+          <div class="row">
+            <button type="button" data-undo>Undo</button>
+            <button type="button" data-initial>Initial position</button>
+            <button type="button" data-open-editor>Piece editor</button>
+          </div>
+          <form class="row" data-fen-form>
+            <input
+              class="grow"
+              data-fen-input
+              placeholder="Paste a FEN"
+              spellcheck="false"
+              autocomplete="off"
+              aria-label="FEN"
+            />
+            <button type="submit">Load FEN</button>
+          </form>
+          <div class="error" data-fen-error role="alert"></div>
+          <h3>Play-out settings</h3>
+          <div class="row" role="radiogroup" aria-label="Play as">
+            <span>Play as</span>
+            <label><input type="radio" name="color" value="white" data-color /> White</label>
+            <label><input type="radio" name="color" value="black" data-color /> Black</label>
+          </div>
+          <div class="row">
+            <label
+              >Level
+              <select data-level></select
+            ></label>
+          </div>
+          <div class="row">
+            <label
+              >Opponent rating
+              <select data-opponent></select
+            ></label>
+            <button type="button" data-clear-opponent>Clear</button>
+          </div>
+          <div class="row">
+            <button type="button" class="primary" data-start>Start play-out</button>
+          </div>
+        </section>
+        <section class="col" data-editor-panel hidden>
+          <h3>Piece editor</h3>
+          <div class="cg-wrap tray" data-tray></div>
+          <p class="muted hint">
+            Drag pieces onto the board. Drag a piece off the board to remove it.
+          </p>
+          <div class="row">
+            <button type="button" data-editor-clear>Clear board</button>
+            <button type="button" data-editor-initial>Initial position</button>
+          </div>
+          <div class="row" role="radiogroup" aria-label="Side to move">
+            <span>To move</span>
+            <label
+              ><input type="radio" name="editor-turn" value="white" data-editor-turn /> White</label
+            >
+            <label
+              ><input type="radio" name="editor-turn" value="black" data-editor-turn /> Black</label
+            >
+          </div>
+          <div class="castling" data-editor-castling></div>
+          <input class="fen-live" data-editor-fen readonly aria-label="FEN" spellcheck="false" />
+          <div class="error" data-editor-error role="alert"></div>
+          <div class="row">
+            <button type="button" class="primary" data-editor-done>Done</button>
+            <button type="button" data-editor-cancel>Cancel</button>
+          </div>
+        </section>
+        <section class="col" data-playout-panel hidden>
+          <section class="col" data-live>
+            <div class="row">
+              <label data-level-label
+                >Level
+                <select data-playout-level></select
+              ></label>
+              <button type="button" data-request-review hidden>Request review</button>
+              <span class="muted" data-review-note hidden></span>
+            </div>
+            <div class="muted" data-info></div>
+            <h3>Moves</h3>
+            <div class="moves" data-moves></div>
+          </section>
+          <section class="col review" data-review hidden>
+            <div class="row">
+              <span class="progress" data-review-status></span>
+              <button type="button" class="small" data-retry hidden>Retry</button>
+            </div>
+            <div class="bar" data-review-bar><div></div></div>
+            <div class="sheet" data-review-sheet></div>
+            <div class="card" data-review-detail>
+              <div data-detail-body></div>
+              <div class="review-games" data-review-games hidden></div>
+              <div class="row">
+                <button type="button" data-continue>Continue from here</button>
+                <span class="muted small" data-continue-hint>Only where you are to move</span>
+              </div>
+            </div>
+            <label class="muted small"
+              ><input type="checkbox" data-arrows checked /> Arrow for the better move</label
+            >
+          </section>
+          <div class="row" data-play-controls>
+            <button type="button" data-takeback>Takeback</button>
+            <button type="button" data-reroll>Reroll</button>
+            <button type="button" data-end>End</button>
+          </div>
+          <div class="row">
+            <button type="button" data-restart>Restart</button>
+            <button type="button" data-restart-other>Restart as the other color</button>
+            <button type="button" data-back>Back to setup</button>
+          </div>
+        </section>
+        <section class="col" data-keep-panel hidden>
+          <h3>This start position</h3>
+          <form class="row" data-save-form>
+            <input
+              class="grow"
+              data-save-name
+              placeholder="Name"
+              spellcheck="false"
+              autocomplete="off"
+              aria-label="Name"
+            />
+            <button type="submit" data-save>Save</button>
+          </form>
+          <div class="row">
+            <button type="button" data-copy-fen>Copy FEN</button>
+            <button type="button" data-copy-pgn>Copy PGN</button>
+          </div>
+          <div class="row ask" data-save-ask hidden>
+            <span data-save-ask-text></span>
+            <button type="button" data-overwrite>Overwrite</button>
+            <button type="button" data-overwrite-cancel>Cancel</button>
+          </div>
+          <div class="muted" data-save-message role="status"></div>
+        </section>
+        <section class="col speedrun" data-speedrun hidden>
+          <h3 data-speedrun-heading>Speedrun games</h3>
+          <p class="muted small" data-speedrun-text></p>
+          <div class="speedrun-list" data-speedrun-list></div>
+          <button type="button" class="linkish" data-speedrun-more></button>
+        </section>
+      </aside>
+    </div>
+  </body>
+</html>

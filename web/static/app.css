@@ -1,0 +1,758 @@
+/* Colors and type from "Screen layout": table green, paper text, brass as the only accent. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/atkinson-hyperlegible-next-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/noto-sans-symbols-2-symbols-400-normal.woff2') format('woff2');
+  unicode-range: U+2654-265F;
+}
+
+:root {
+  --baize: #21392f;
+  --baize-2: #2a473b;
+  --baize-3: #34564a;
+  --line: #3f6355;
+  --paper: #ece5d2;
+  --sage: #9db3a6;
+  --brass: #d2a64a;
+  --brass-ink: #2a2110;
+  --error: #f0a58f;
+  --fs-s: 14px;
+  --fs-m: 16px;
+  --fs-l: 20px;
+  --r: 5px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font:
+    400 var(--fs-m) / 1.45 'Atkinson Hyperlegible Next',
+    system-ui,
+    sans-serif;
+  background: var(--baize);
+  color: var(--paper);
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 250px max-content 420px;
+  justify-content: center;
+  gap: 24px;
+  padding: 20px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--baize-2);
+  padding: 16px 18px;
+  border-radius: var(--r);
+}
+
+.middle {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: var(--fs-m);
+  font-weight: 700;
+  color: var(--sage);
+}
+
+.muted {
+  color: var(--sage);
+}
+
+.modebadge {
+  font-weight: 700;
+  color: var(--brass);
+}
+
+.board {
+  width: min(calc(100vh - 176px), 840px);
+  height: min(calc(100vh - 176px), 840px);
+  outline: 6px solid #1a2d25;
+}
+
+.fig {
+  font-family: 'Noto Sans Symbols 2', 'Segoe UI Symbol', sans-serif;
+}
+
+button {
+  font: inherit;
+  font-size: var(--fs-m);
+  padding: 9px 15px;
+  cursor: pointer;
+  color: var(--paper);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+button:hover:not(:disabled) {
+  background: var(--baize-3);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.status {
+  font-weight: 700;
+}
+
+/* The connection notice floats over the foot of the page, so it moves nothing while it shows. It
+   covers the step buttons, which are off while it shows, and leaves the mute button free. */
+.connection {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 16px;
+  background: var(--baize-2);
+  border: 2px solid var(--brass);
+  border-radius: var(--r);
+  font-weight: 700;
+  box-shadow: 0 4px 16px #0008;
+}
+.connection[hidden],
+.connection [hidden] {
+  display: none;
+}
+
+/* The mute button sits at the end of the status row. Its negative margins keep the row as tall as
+   the text, so the board and the review layout keep their measured sizes. */
+.mute {
+  margin: -4px 0 -4px auto;
+}
+
+.error {
+  color: var(--error);
+  font-size: var(--fs-s);
+  min-height: 1.45em;
+}
+
+/* The scoresheet: figurine notation, larger, tabular figures. */
+.moves {
+  font-size: var(--fs-l);
+  font-variant-numeric: tabular-nums;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.moves table {
+  border-collapse: collapse;
+}
+.moves td {
+  padding: 2px 8px 2px 0;
+  min-width: 5.5em;
+}
+.moves td.no {
+  color: var(--sage);
+  font-size: var(--fs-m);
+  min-width: 2.6em;
+  text-align: right;
+  padding-right: 10px;
+}
+
+/* Promotion picker over the board: four pieces in a column. */
+.board-wrap {
+  position: relative;
+}
+.promotion {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #0008;
+  z-index: 10;
+}
+.promotion[hidden] {
+  display: none;
+}
+.promotion button {
+  width: 96px;
+  height: 96px;
+  padding: 6px;
+  background: var(--paper);
+  border: 3px solid var(--brass);
+}
+.promotion button:hover {
+  background: #fff;
+}
+.promotion piece {
+  display: block;
+  position: static;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+}
+
+/* Setup panel. */
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.col[hidden] {
+  display: none;
+}
+.col h3 {
+  margin: 8px 0 0;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+input,
+select {
+  font: inherit;
+  font-size: var(--fs-m);
+  color: var(--paper);
+  background: var(--baize);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 8px 10px;
+}
+input::placeholder {
+  color: var(--sage);
+}
+input[type='radio'] {
+  accent-color: var(--brass);
+}
+label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+button.primary {
+  background: var(--brass);
+  color: var(--brass-ink);
+  border-color: var(--brass);
+  font-weight: 700;
+}
+button.primary:hover:not(:disabled) {
+  background: #e0b65a;
+}
+[data-clear-opponent][hidden] {
+  display: none;
+}
+
+/* Play-out: clickable moves, the current one in brass. */
+.moves .mv {
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.moves .mv:hover {
+  background: var(--baize-3);
+}
+.moves .mv.cur {
+  background: var(--brass);
+  color: var(--brass-ink);
+}
+[data-nav][hidden] {
+  display: none;
+}
+[data-nav] button {
+  min-width: 56px;
+}
+
+/* Review, layout R4 from "Review layout": the board shrinks over the evaluation graph, and the
+   right panel fits the window with the scoresheet scrolling inside it. Measured at 1920 wide, the
+   middle column outside the board, with the page's padding, takes about 317 px with 10 px gaps and
+   325 px with 12 px, hence 100vh - 320px. The prototype's 290 px, made with a shorter status line
+   and step buttons, ran 27 px past a 919 px window even with 10 px gaps. At 1080 the board is capped
+   at 760 px under either number, and there the 10 px gaps are what keep the page inside the window
+   (12 px ran 5 px past). */
+.reviewing .middle {
+  gap: 10px;
+}
+.reviewing .board {
+  width: min(calc(100vh - 320px), 760px);
+  height: min(calc(100vh - 320px), 760px);
+}
+.graph-wrap[hidden] {
+  display: none;
+}
+.graph {
+  display: block;
+  cursor: pointer;
+}
+.reviewing .right {
+  max-height: calc(100vh - 40px);
+  overflow: hidden;
+}
+.reviewing [data-playout-panel],
+.reviewing [data-review] {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.review {
+  gap: 10px;
+}
+.progress {
+  font-size: var(--fs-s);
+  color: var(--sage);
+}
+.bar {
+  height: 4px;
+  background: var(--baize);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.bar > div {
+  height: 100%;
+  width: calc(var(--done, 0) * 100%);
+  background: var(--brass);
+  transition: width 0.3s;
+}
+.sheet {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.sheet table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.sheet td {
+  padding: 3px 4px;
+  vertical-align: top;
+  width: 50%;
+}
+.sheet td.no {
+  color: var(--sage);
+  width: 2.4em;
+  text-align: right;
+  padding: 6px 8px 0 0;
+}
+.sheet td.dots {
+  padding-left: 10px;
+}
+.sheet .cell {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.sheet .cell:hover {
+  background: var(--baize-3);
+}
+.sheet .cell.mine {
+  box-shadow: inset 3px 0 0 var(--sage);
+}
+.sheet .cell.cur {
+  background: var(--brass);
+  color: var(--brass-ink);
+}
+.sheet .cell.cur .muted,
+.sheet .cell.cur .gm,
+.sheet .cell.cur [class^='l-'] {
+  color: var(--brass-ink);
+}
+.sheet .san {
+  font-size: var(--fs-l);
+}
+.sheet .meta {
+  font-size: 13px;
+  text-align: right;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+/* Label colors from "Review layout". */
+:root {
+  --inaccuracy: #e3d46b;
+  --mistake: #e89a4c;
+  --blunder: #f0705a;
+}
+.l-inaccuracy {
+  color: var(--inaccuracy);
+}
+.l-mistake {
+  color: var(--mistake);
+}
+.l-blunder {
+  color: var(--blunder);
+}
+.bg-inaccuracy {
+  background: var(--inaccuracy);
+}
+.bg-mistake {
+  background: var(--mistake);
+}
+.bg-blunder {
+  background: var(--blunder);
+}
+
+/* The detail card for the selected move, with Continue from here. */
+.card {
+  background: var(--baize);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.card .row {
+  margin-top: 6px;
+}
+.detail-move {
+  font-size: var(--fs-l);
+}
+.tag {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 3px;
+  color: var(--brass-ink);
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+.small {
+  font-size: var(--fs-s);
+}
+button.small {
+  padding: 4px 10px;
+}
+.paper {
+  color: var(--paper);
+}
+.better {
+  margin-top: 4px;
+}
+[data-continue-hint][hidden] {
+  display: none;
+}
+[data-retry][hidden] {
+  display: none;
+}
+[data-level-label][hidden] {
+  display: none;
+}
+
+/* Piece editor: a tray of twelve pieces in two rows, the castling rights, the live FEN. */
+.tray {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  background: var(--baize);
+  border-radius: var(--r);
+  padding: 6px;
+}
+.tray piece {
+  position: static;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  cursor: grab;
+  border-radius: 4px;
+  pointer-events: auto; /* chessground turns them off for pieces inside .cg-wrap */
+}
+.tray piece:hover {
+  background-color: var(--baize-3);
+}
+.hint {
+  margin: 0;
+  font-size: var(--fs-s);
+}
+.castling {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+}
+.fen-live {
+  width: 100%;
+  font-size: var(--fs-s);
+  color: var(--sage);
+}
+.row[hidden] {
+  display: none;
+}
+
+/* Saved positions: one entry per row, the name and its color and level, then Play. */
+.saved {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: calc(100vh - 360px); /* room for the Undo notice and Export and Import below */
+  overflow-y: auto;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+}
+.entry-load {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  border: none;
+  padding: 4px 6px;
+}
+.entry-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry-load .muted {
+  font-size: var(--fs-s);
+}
+.entry {
+  flex-wrap: wrap;
+}
+.entry > button {
+  padding: 6px 10px;
+}
+.entry-menu {
+  flex-basis: 100%;
+  display: flex;
+  gap: 6px;
+  padding: 2px 6px 4px;
+}
+.entry-menu button {
+  padding: 4px 10px;
+  font-size: var(--fs-s);
+}
+.entry .rename {
+  flex-basis: 100%;
+}
+.entry .error {
+  flex-basis: 100%;
+}
+.entry .error:empty {
+  display: none;
+}
+
+/* The Undo notice for the last deleted entry stays until Undo, OK, or another delete. */
+.notice {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--brass);
+  border-radius: var(--r);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.notice[hidden] {
+  display: none;
+}
+.transfer {
+  margin-top: 12px;
+}
+.transfer-message {
+  margin-top: 6px;
+  font-size: var(--fs-s);
+}
+
+/* Speedrun games for the loaded saved position, from "Speedrun games in the app" (variant SA). */
+:root {
+  --won: #8cc498;
+}
+.gcount {
+  color: var(--brass);
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* The count goes under the color when the entry is too narrow for both. */
+.entry-sub {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  align-items: baseline;
+  max-width: 100%;
+}
+/* While the games show, the right column fits the window. An open list of more than ten games
+   gives up the room it lacks, down to five rows, and scrolls inside. A window too short even for
+   that scrolls the column inside its panel, as the prototype's does. At 1920 by 919, Chrome's
+   viewport in a 1920 by 1080 window, the column fits with five whole rows, which the spacing below
+   is measured for. */
+.right:has(> [data-speedrun]:not([hidden])) {
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+/* The section's heading, line, list, and button are items of the right column, so each keeps its
+   own minimum height: its content, or five rows for an open list. A column flexbox measures a
+   nested one at full height, which would keep the list from shrinking at all. */
+.speedrun {
+  --row-pad: 4px;
+  --row-line: 20px;
+  /* One game row: its line, its padding, and its border, in whole pixels so that a list scrolled
+     to the end shows its last row whole. */
+  --game-row: calc(var(--row-line) + 2 * var(--row-pad) + 1px);
+}
+.speedrun:not([hidden]) {
+  display: contents;
+}
+.speedrun > * {
+  flex-shrink: 0;
+}
+.speedrun > * + * {
+  margin-top: -10px; /* 2 px under the right column's 12 px gap */
+}
+.speedrun h3 {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.speedrun p {
+  margin-bottom: 0;
+}
+.speedrun p:empty,
+.speedrun-list:empty,
+.speedrun [data-speedrun-more][hidden] {
+  display: none;
+}
+.speedrun > .speedrun-list.tall {
+  flex-shrink: 1;
+  min-height: calc(5 * var(--game-row));
+  max-height: 36vh;
+  overflow-y: auto;
+}
+.game-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: var(--row-pad) 4px;
+  border-bottom: 1px solid #ffffff12;
+  font-size: var(--fs-s);
+  line-height: var(--row-line);
+}
+.game-row .end {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.res {
+  display: inline-block;
+  min-width: 1.5em;
+  text-align: center;
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.res-won {
+  background: var(--won);
+  color: #13261c;
+}
+.res-lost {
+  background: var(--blunder);
+  color: #2a1410;
+}
+.res-drew {
+  background: var(--sage);
+  color: #1a2d25;
+}
+a.yt {
+  color: var(--brass);
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.yt:hover {
+  text-decoration: underline;
+}
+button.linkish {
+  align-self: flex-start;
+  border: 0;
+  padding: 2px 0;
+  background: none;
+  color: var(--brass);
+  font-size: var(--fs-s);
+}
+button.linkish:hover {
+  background: none;
+  text-decoration: underline;
+}
+
+/* Speedrun games in the review, from "Speedrun games in the app" (variant RA): a count under each
+   move whose position games reached, a dashed line under the last of them, and the games of the
+   selected position in the detail card. */
+.sheet .gm {
+  color: var(--brass);
+  font-size: 12px;
+}
+.sheet td.games-end {
+  font-size: 12px;
+  color: var(--brass);
+  text-align: center;
+  border-top: 1px dashed var(--brass);
+  padding: 2px 0 4px;
+}
+.review-games {
+  --row-pad: 4px;
+  --row-line: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.review-games[hidden] {
+  display: none;
+}
+.review-games h4 {
+  margin: 0;
+  font-size: var(--fs-s);
+  color: var(--sage);
+}
+.review-games p {
+  margin: 0;
+}
+/* Five whole rows, each its line, padding, and border, as in the saved position's section. */
+.review-games-list.tall {
+  max-height: calc(5 * (var(--row-line) + 2 * var(--row-pad) + 1px));
+  overflow-y: auto;
+}

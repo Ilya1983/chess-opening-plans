@@ -1,0 +1,9 @@
+# What the build makes and installs, which the repo does not hold
+node_modules/
+web/static/js/
+web/static/vendor/
+web/static/fonts/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

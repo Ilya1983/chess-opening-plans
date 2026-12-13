@@ -1,0 +1,59 @@
+[project]
+name = "chess-opening-plans"
+version = "0.1.0"
+description = "Play out the middlegames your openings lead to against Maia."
+requires-python = ">=3.12,<3.13"
+license = "AGPL-3.0-or-later"
+dependencies = [
+    # chess 2 has no STATUS_EMPTY, which start_position.py reads. The root's lock pins 1.11.2.
+    "chess>=1.11.2,<2",
+    "fastapi>=0.162.7",
+    "httpx2>=2.16.0",
+    "huggingface-hub>=2.4.0",
+    "maia3",
+    "torch==2.9.1",
+    "tqdm>=4.67.1",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+chess-opening-plans = "chess_opening_plans.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chess_opening_plans"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not slow'"
+markers = ["slow: uses the real Maia model; run with -m slow"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.uv.sources]
+maia3 = { git = "https://github.com/Ilya1983/maia3", rev = "1e13597" }
+# Linux takes torch's CPU build, so it installs no NVIDIA wheel. Windows keeps the PyPI wheel,
+# which is a CPU build already.
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.5",
+]

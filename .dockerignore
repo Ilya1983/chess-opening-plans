@@ -1,0 +1,10 @@
+# The image builds the page and the environment itself, so no local build output goes in.
+node_modules
+web/static/js
+web/static/vendor
+web/static/fonts
+.venv
+**/__pycache__
+tests
+Dockerfile
+.dockerignore
